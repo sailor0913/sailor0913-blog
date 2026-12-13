@@ -1,7 +1,7 @@
 ---
 title: 自建fastgpt服务
 pubDate: 2024-06-12
-tags: ["有趣", "fastgpt"]
+tags: ["有趣", "fastgpt", "自建服务"]
 description: ""
 ---
 
@@ -100,7 +100,7 @@ docker restart oneapi
 - 这里一般需要两个模型，一个 qwen 的，一个向量模型，如果是使用一家公司的，像下图在模型栏已经引入了 qwen-turbo 和 text-embedding-v1 的话，只需要建立一个渠道即可
 - 名称随意起，密钥就是你申请的 key
 - 重点就是在只要在模型栏引入向量模型和对话模型即可
-- ![](https://blog.lovehxy.com/blog/fastgpt-oneapi-通义千问配置.png)
+- [One API 通义千问配置截图（原图链接）](https://blog.lovehxy.com/blog/fastgpt-oneapi-通义千问配置.png)
 
 #### 修改 fastgpt 环境变量（仅测试的话可跳过）
 

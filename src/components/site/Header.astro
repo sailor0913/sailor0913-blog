@@ -1,0 +1,117 @@
+---
+import { navigation } from '../../lib/links';
+import Compass from '../ui/Compass.astro';
+import Icon from '../ui/Icon.astro';
+const path = decodeURI(Astro.url.pathname);
+const section = path.startsWith('/tags') ? '/blog' : '/' + path.split('/')[1];
+---
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Sailor 首页"><Compass />Sailor</a>
+    <nav id="primary" aria-label="主导航">
+      {navigation.map(({href,text}) =>
+        <a href={href} aria-current={section === href ? 'page' : undefined}>{text}</a>
+      )}
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" data-search aria-label="搜索" title="搜索 (⌘ K)" aria-haspopup="dialog">
+        <Icon name="search" size={21} />
+      </button>
+      <span class="divider"></span>
+      <button class="icon-btn" id="theme" aria-label="深色模式" title="切换明暗主题">
+        <Icon name="moon" size={21} class="moon" />
+        <Icon name="sun" size={22} class="sun" />
+      </button>
+      <button class="icon-btn" id="hamburger" aria-controls="primary" aria-expanded="false" aria-label="导航菜单">
+        <Icon name="menu" class="open-icon" size={22} />
+        <Icon name="close" class="close-icon" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { prepareLandscape } from '../../scripts/landscapes';
+
+  const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+  const root = document.documentElement;
+  theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+  function switchTheme() {
+    const dark = root.classList.toggle('dark');
+    theme.setAttribute('aria-pressed', String(dark));
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+    document.dispatchEvent(new CustomEvent('themechange'));
+  }
+  theme.addEventListener('click', () => {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      switchTheme();
+      return;
+    }
+    const cover = document.querySelector<HTMLElement>('.scene.current, .is-trip .mast');
+    const ready = cover && prepareLandscape(cover, !root.classList.contains('dark'));
+    document.startViewTransition(async () => {
+      switchTheme();
+      await ready;
+    });
+  });
+  const menu = document.querySelector<HTMLButtonElement>('#hamburger')!;
+  const nav = document.querySelector<HTMLElement>('#primary')!;
+  function toggleMenu(open: boolean) {
+    nav.classList.toggle('opened', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.addEventListener('click', event => {
+    const open = !nav.classList.contains('opened');
+    toggleMenu(open);
+    if (open && event.detail === 0) nav.querySelector('a')?.focus();
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target as Node)) toggleMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('opened')) {
+      toggleMenu(false);
+      menu.focus();
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (!nav.contains(event.target as Node) && event.target !== menu) toggleMenu(false);
+  });
+</script>
+
+<style>
+  header { position: relative; z-index: 5; border-bottom: 1px solid var(--line); }
+  .bar { display: grid; align-items: center; grid-template-columns: 1fr auto 1fr; height: var(--header); }
+  .brand { display: inline-flex; align-items: center; color: var(--pine); gap: 10px; font: 620 33px/1 var(--serif); letter-spacing: -.045em; justify-self: start; }
+  .tools, nav { display: flex; align-items: center; }
+  nav { gap: clamp(22px, 3.25vw, 54px); }
+  nav a { position: relative; padding-block: 12px; font-weight: 500; font-size: 16px; letter-spacing: .06em; color: var(--ink); }
+  nav a[aria-current] { color: var(--rust); }
+  nav a::after {
+    content: ""; position: absolute; left: 3%; right: 3%; bottom: 4px;
+    height: 2px; background: currentColor; border-radius: 1px;
+    transform: scaleX(0); transform-origin: left; transition: transform .22s var(--ease);
+  }
+  nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1); }
+  .tools { justify-self: end; gap: 9px; margin-right: -10px; }
+  .divider { width: 1px; height: 16px; background: var(--line); }
+  #hamburger, .tools :global(.sun), :global(.dark) .tools :global(.moon),
+  #hamburger[aria-expanded=true] :global(.open-icon), #hamburger[aria-expanded=false] :global(.close-icon) { display: none; }
+  :global(.dark) .tools :global(.sun) { display: block; }
+  @media(max-width: 740px) {
+    .bar { display: flex; justify-content: space-between; }
+    .brand { font-size: 28px; gap: 7px; }
+    .brand :global(svg) { width: 36px; height: 36px; }
+    .tools { gap: 0; }
+    #hamburger { display: inline-flex; }
+    .divider { display: none; }
+    nav { display: none; }
+    nav.opened {
+      display: grid; position: absolute; gap: 0; top: 100%; left: 0; right: 0;
+      padding: 8px var(--gutter) 18px; background: var(--paper);
+      border-bottom: 1px solid var(--line); box-shadow: 0 12px 14px #1524180d;
+    }
+    nav a { padding: 11px 0; border-top: 1px solid var(--fine); }
+    nav a::after { display: none; }
+  }
+</style>

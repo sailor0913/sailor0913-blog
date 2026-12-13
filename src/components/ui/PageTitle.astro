@@ -1,0 +1,24 @@
+---
+import Stamp from './Stamp.astro';
+interface Props { title: string; label: string; sub?: string; image?: string }
+const { title, label, sub, image } = Astro.props;
+---
+<div class="mast">
+  <div>
+    <div class="eyebrow">{label}</div>
+    <h1>{title}</h1>
+    {sub && <p>{sub}</p>}
+    <slot />
+  </div>
+  <Stamp art={image} />
+</div>
+<style>
+  .mast { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: clamp(45px, 5vw, 72px) 0 44px; }
+  h1 { font-size: clamp(38px, 3.95vw, 58px); letter-spacing: .035em; margin: 10px 0 0 -.04em; overflow-wrap: anywhere; }
+  p { font-size: 16px; color: var(--muted); margin-top: 12px; }
+  @media(max-width: 670px) {
+    .mast { margin: 30px 0; }
+    h1 { font-size: 37px; }
+    p { font-size: 14px; }
+  }
+</style>

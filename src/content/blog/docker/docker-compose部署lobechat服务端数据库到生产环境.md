@@ -1,7 +1,7 @@
 ---
 title: docker-compose部署lobechat服务端数据库到生产环境
 pubDate: 2024-09-17
-tags: ["有趣", "lobechat"]
+tags: ["有趣", "lobechat", "自建服务"]
 description: "在LobeChat中将你的AI团队汇聚一处：根据个性化需求灵活定制智能助手功能，解决问题，提升生产, 探索未来工作模式"
 ---
 

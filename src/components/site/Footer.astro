@@ -1,0 +1,33 @@
+---
+import Compass from '../ui/Compass.astro';
+import Icon from '../ui/Icon.astro';
+import SocialLinks from '../SocialLinks.astro';
+---
+<footer>
+  <div class="wrap bottom">
+    <a class="wordmark" href="/"><Compass size={27} />Sailor</a>
+    <span class="mono">© {new Date().getFullYear()} Sailor · 沿途手记</span>
+    <div class="links">
+      <a href="/tags">标签索引</a>
+      <SocialLinks />
+      <a class="icon-btn" href="#top" aria-label="回到顶部" title="回到顶部"><Icon name="up" size={18} /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); margin-top: clamp(60px, 7.2vw, 105px); }
+  .bottom, .wordmark, .links { display: flex; align-items: center; gap: 22px; }
+  .bottom { font-size: 14px; color: var(--muted); padding-block: 28px; flex-wrap: wrap; }
+  .wordmark { font: 600 22px/1 var(--serif); gap: 6px; color: var(--pine); letter-spacing: -.04em; }
+  .links { margin-left: auto; }
+  .icon-btn { border: 1px solid var(--line); }
+  .mono { font-size: 12px; }
+  @media(max-width: 680px) {
+    .bottom { row-gap: 14px; }
+    .mono { width: 100%; order: 3; }
+    .links { gap: 14px; }
+    .wordmark { font-size: 18px; }
+  }
+  @media(max-width: 374px) { .wordmark { display: none; } .links { margin: 0; } }
+</style>

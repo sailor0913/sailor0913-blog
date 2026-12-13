@@ -1,0 +1,37 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+<dialog id="viewer" aria-label="大图查看">
+  <button class="icon-btn" type="button" aria-label="关闭图片"><Icon name="close" size={22} /></button>
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const view = viewer.querySelector('img')!;
+  const caption = viewer.querySelector('figcaption')!;
+  document.addEventListener('click', event => {
+    const target = event.target as HTMLElement;
+    const link = target.closest<HTMLAnchorElement>('a.zoom');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const image = link.querySelector<HTMLImageElement>('img')!;
+    view.alt = image.alt;
+    view.src = link.href;
+    caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent ?? image.alt;
+    viewer.showModal();
+  });
+  viewer.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => view.removeAttribute('src'));
+</script>
+<style>
+  #viewer { width: 100%; max-width: none; height: 100%; max-height: none; background: transparent; cursor: zoom-out; color: #fffdf3; }
+  #viewer::backdrop { background: #091d20ed; }
+  button { position: absolute; top: 14px; right: 20px; color: inherit; }
+  figure { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; height: 100%; }
+  img { max-width: 96vw; max-height: calc(100svh - 145px); object-fit: contain; }
+  figcaption { font-size: 14px; }
+  :global(.article-body .zoom) { display: block; cursor: zoom-in; }
+</style>

@@ -1,74 +1,64 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
+import Viewer from '../components/article/Viewer.astro';
+import Reader from '../components/article/Reader.astro';
+import TripHeader from '../components/article/TripHeader.astro';
+import Continuation from '../components/article/Continuation.astro';
 import Giscus from '../components/Giscus.astro';
-import type { CollectionEntry } from 'astro:content';
+import Icon from '../components/ui/Icon.astro';
+import {
+  allThoughts, articleId, category, coverUrl, dateString, displayDate,
+  displayTitle, tagUrl, thoughtId, thoughtTime, type Entry,
+} from '../lib/journal';
+import '../styles/article.css';
 
-interface Props {
-  title: string;
-  description: string;
-  pubDate: Date;
-  updatedDate?: Date;
-  tags?: string[];
-}
-
-const { title, description, pubDate, updatedDate, tags } = Astro.props;
-const formattedPubDate = pubDate.toLocaleDateString('zh-CN', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
-const formattedUpdatedDate = updatedDate?.toLocaleDateString('zh-CN', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+interface Props { post: Entry; headings: MarkdownHeading[] }
+const {post, headings} = Astro.props;
+const {pubDate, updatedDate, description, tags, trip, cover} = post.data;
+const title = displayTitle(post);
+const sections = trip ? [
+  { text: trip.stops[0] + '出发', depth: 2, slug: 'journey' },
+  ...headings,
+] : headings;
+const margins = (await allThoughts()).filter(note => note.article === articleId(post));
+const feature = margins[margins.length - 1];
 ---
-
-<BaseLayout title={title} description={description}>
-  <article class="max-w-4xl mx-auto px-4 py-8">
-    <div class="mb-8">
-      <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">
-        {title}
-      </h1>
-      <div class="flex flex-wrap items-center text-sm text-gray-600 dark:text-gray-400 space-x-4">
-        <time datetime={pubDate.toISOString()}>
-          发布于 {formattedPubDate}
-        </time>
-        {
-          updatedDate && (
-            <time datetime={updatedDate.toISOString()}>
-              更新于 {formattedUpdatedDate}
-            </time>
-          )
-        }
-        {
-          tags && tags.length > 0 && (
-            <div class="flex items-center space-x-2">
-              <span>标签:</span>
-              <div class="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <a
-                    href={`/tags/${tag}`}
-                    class="px-2 py-1 bg-cream-200 dark:bg-gray-700 rounded-md text-sm hover:bg-cream-300 dark:hover:bg-gray-600 transition-colors duration-200"
-                  >
-                    {tag}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )
-        }
+<BaseLayout title={title} description={description || title} image={coverUrl(post)} article>
+  <article class:list={['story', { 'is-trip': trip }]}>
+    {trip ? <TripHeader trip={trip} title={title} headings={sections} /> :
+      <header class="wrap story-header">
+        <div>
+          <a class="next-link" href="/blog"><Icon name="left" size={17}/>全部文章</a>
+          <h1>{title}</h1>
+          <div class="story-meta">
+            <span>{category(post)}</span>
+            <time datetime={dateString(pubDate)}>{displayDate(pubDate)}</time>
+            {updatedDate && <time datetime={dateString(updatedDate)}>更新于 {displayDate(updatedDate)}</time>}
+            {tags.filter(tag => tag !== category(post)).map(tag => <a href={tagUrl(tag)}>#{tag}</a>)}
+          </div>
+        </div>
+        {cover && <img src={cover} class="article-art" alt="" width="252" height="168" />}
+      </header>
+    }
+    <div class="wrap reading">
+      <Reader headings={sections} travel={Boolean(trip)} />
+      <div class="column">
+        {feature && <a class="annotation" href={'/microcircle#' + thoughtId(feature)}>
+          <span><Icon name="chat" size={16} />写在之前　<time datetime={thoughtTime(feature)}>{feature.pubDate.slice(0,10).replaceAll('-','.')}</time></span>
+          <p>{feature.content}</p>
+        </a>}
+        <div class="article-body" id="journey"><slot /></div>
+        {trip && <div class="story-meta postscript">
+          <time datetime={dateString(pubDate)}>写于 {displayDate(pubDate)}</time>
+          {tags.map(tag => <a href={tagUrl(tag)}>#{tag}</a>)}
+        </div>}
+        <div class="colophon"><Icon name="spark" size={21} /></div>
+        <Continuation post={post}/>
+        <Giscus repo="sailor0913/sailor0913-blog" repoId="R_kgDONmeXAQ"
+          category="Announcements" categoryId="DIC_kwDONmeXAc4ClwWo" />
       </div>
     </div>
-    <div class="prose prose-lg dark:prose-invert max-w-none">
-      <slot />
-    </div>
-    
-    <Giscus
-      repo="sailor0913/sailor0913-blog"
-      repoId="R_kgDONmeXAQ"
-      category="Announcements"
-      categoryId="DIC_kwDONmeXAc4ClwWo"
-    />
   </article>
+  <Viewer />
 </BaseLayout>

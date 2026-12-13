@@ -1,81 +1,72 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import Icon from '../components/ui/Icon.astro';
+import { allPosts, allThoughts, articleUrl, displayTitle, thoughtId } from '../lib/journal';
 
-const skills = [
-  { name: "前端技术", items: ["JavaScript", "Vue", "TypeScript", "Node.js"] },
-  { name: "后端技术", items: ["Python", "GO", "Rust"] },
-  { name: "开发工具", items: ["Cursor", "VS Code", "IntelliJ IDEA", "Docker"] }
-];
-
+const [posts, notes] = await Promise.all([allPosts(), allThoughts()]);
+const notebook = posts.find(post => post.data.title === '关于技术笔记和AI的一些思考');
+const departure = notes.find(note => note.pubDate === '2025-01-22 02:27');
 const interests = [
-  "📚 阅读",
-  "🎮 游戏",
-  "🏃 运动",
-  "✍️ 写作"
-];
+  ['阅读', notebook ? displayTitle(notebook) : '随笔', notebook ? articleUrl(notebook) : '/tags/碎碎念'],
+  ['编程', '从 0 到 1，写一个微信机器人', '/tags/微信机器人'],
+  ['自驾', '去青海湖，也去南澳岛', '/travel'],
+] as const;
 ---
-
-<BaseLayout title="关于我 | My Blog" description="了解更多关于我的信息">
-  <main class="min-h-screen bg-custom-bg dark:bg-gray-900">
-    <div class="container mx-auto px-4 py-16">
-      <div class="max-w-4xl mx-auto">
-        <!-- 头部区域 -->
-        <div class="text-center mb-16">
-          <h1 class="text-4xl font-bold text-slate-900 dark:text-white mb-6">
-            关于我
-          </h1>
-          <div class="w-20 h-1 bg-gradient-to-r from-blue-600 to-indigo-600 mx-auto mb-8"></div>
-          <p class="text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
-            业余/菜鸡程序员
-          </p>
-          <SocialLinks />
-        </div>
-
-        <!-- 技能区域 -->
-        <!-- <div class="mb-16">
-          <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-8 text-center">
-            技术栈
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {skills.map(category => (
-              <div class="bg-white/50 dark:bg-gray-800 rounded-xl p-6 shadow-lg">
-                <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">
-                  {category.name}
-                </h3>
-                <div class="flex flex-wrap gap-2">
-                  {category.items.map(skill => (
-                    <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div> -->
-
-        <!-- 兴趣爱好 -->
-        <div class="mb-16">
-          <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-8 text-center">
-            兴趣爱好
-          </h2>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {interests.map(interest => (
-              <div class="bg-white/50 dark:bg-gray-800 rounded-xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow">
-                <p class="text-xl text-slate-700 dark:text-slate-300">{interest}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <!-- 座右铭 -->
-        <!-- <div class="text-center">
-          <blockquote class="text-xl italic text-slate-600 dark:text-slate-300">
-            "须知少时凌云志，曾许人间第一流"
-          </blockquote>
-        </div> -->
+<BaseLayout title="关于我" description="你好，我是 Sailor，一个爱折腾的程序员。" image="/images/notes/desk.webp">
+  <div class="wrap narrow">
+    <div class="lead">
+      <div>
+        <div class="eyebrow">About me</div>
+        <h1>你好，我是 Sailor。</h1>
+        <p>一个爱折腾的业余程序员。喜欢阅读、游戏、运动和写作，也喜欢在长假里带上家人，开车去很远的地方。</p>
+        <SocialLinks labels />
       </div>
+      <figure>
+        <img src="/images/notes/desk.webp" alt="摊开的笔记本、钢笔、咖啡和一枚罗盘的插画" width="1080" height="720" />
+        <figcaption>须知少时凌云志，曾许人间第一流</figcaption>
+      </figure>
     </div>
-  </main>
+    <section>
+      <SectionHead icon="pen" heading="为什么写手记" />
+      <p>最早写技术笔记，图的是下次少踩一次坑。我在笔记里留了一个叫「工作流」的地方，记下搭建项目的步骤和能直接跑起来的几行代码。隔几个月再翻出来看，还能帮上忙。</p>
+      <p>后来，这里也装下了出门在路上的事。2018 年第一次自驾去青海湖，六年后带着父母又去了一次。再读那篇游记，我还记得省道 209 上看到的风景。</p>
+      {departure && <a class="excerpt" href={'/microcircle#' + thoughtId(departure)}>
+        <blockquote>“{departure.content}。”</blockquote>
+        <span>微圈　<time datetime="2025-01-22">2025.01.22</time> <Icon name="external" size={15}/></span>
+      </a>}
+    </section>
+    <section>
+      <SectionHead icon="book" heading="从这里读起" />
+      {interests.map(([topic,text,url]) => <a class="topic" href={url}>
+        <span>{topic}</span>{text}<Icon name="right" size={18}/>
+      </a>)}
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .lead { margin: clamp(50px, 7vw, 100px) 0; display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; gap: 8%; }
+  h1 { margin: 18px 0 14px; font-size: clamp(32px, 3.45vw, 50px); letter-spacing: -.015em; }
+  p { font-size: 17px; line-height: 2; margin: 22px 0; }
+  figure {
+    padding: 11px 11px 0; background: var(--sheet); border: 1px solid var(--line);
+    box-shadow: 0 6px 16px #302c1b12; transform: rotate(3deg); position: relative;
+  }
+  figure::before { content: ''; position: absolute; width: 98px; height: 29px; top: -12px; left: 38%; background: #d0af7280; transform: rotate(-9deg); }
+  figcaption { padding-block: 13px; text-align: center; font: 600 14px/1.6 var(--serif); letter-spacing: .05em; }
+  section { max-width: 730px; margin: 56px auto 0; }
+  .excerpt { display: block; margin-block: 38px; padding: 5px 24px; border-left: 2px solid var(--brass); color: var(--pine); }
+  blockquote { font: 600 20px/1.8 var(--serif); }
+  .excerpt span { margin-top: 10px; display: flex; gap: 4px; align-items: center; font-size: 13px; color: var(--muted); }
+  .topic { display: grid; align-items: center; grid-template-columns: 68px 1fr 22px; gap: 12px; font-size: 16px; border-bottom: 1px solid var(--fine); padding-block: 19px; }
+  .topic span { color: var(--rust); font-size: 14px; }
+  @media(max-width: 740px) {
+    .lead { grid-template-columns: minmax(0,1fr); gap: 36px; }
+    figure { width: 93%; justify-self: center; max-width: 430px; }
+    p { font-size: 16px; }
+    figcaption { font-size: 13px; }
+    .topic { grid-template-columns: 44px 1fr 18px; font-size: 15px; }
+  }
+</style>

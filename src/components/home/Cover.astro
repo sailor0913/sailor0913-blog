@@ -1,0 +1,191 @@
+---
+import { articleUrl, type Entry, type Trip } from '../../lib/journal';
+import Landscape from '../ui/Landscape.astro';
+import SocialLinks from '../SocialLinks.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props { journeys: { post: Entry; trip: Trip }[] }
+const { journeys } = Astro.props;
+const scenes = [...journeys].reverse();
+---
+<section class="cover" aria-label="沿途手记">
+  <div class="pictures">
+    {scenes.map(({ post, trip }, index) => (
+      <a href={articleUrl(post)} class:list={['scene', { current: !index }]} aria-label={`阅读${trip.name}游记`}
+        hidden={index !== 0} aria-hidden={index !== 0} tabindex="-1">
+        <Landscape trip={trip} />
+      </a>
+    ))}
+  </div>
+  <div class="wrap layout">
+    <div class="intro">
+      <p class="eyebrow" lang="en">Sailor’s Field Notes</p>
+      <h1>沿途手记<span class="seal" aria-hidden="true">水手</span></h1>
+      <p class="bio">你好，我是 <strong>Sailor</strong>，一个爱折腾的程序员。<br/>写代码，研究 AI，偶尔开车去很远的地方。</p>
+      <div class="actions">
+        <a class="action" href="/blog">开始阅读 <Icon name="right" size={19} /></a>
+        <span class="rule"></span>
+        <SocialLinks />
+      </div>
+    </div>
+    {scenes.length > 0 &&
+      <div class="controls" aria-label="旅行封面">
+        <div class="legend" aria-live="polite" aria-atomic="true">
+          {scenes.map(({ post, trip }, index) => (
+            <a class="caption" href={articleUrl(post)} hidden={index !== 0}>
+              <Icon name="pin" size={17} />
+              <span>{trip.name}</span>
+              <time datetime={trip.month.replace('.', '-')}>{trip.month}</time>
+            </a>
+          ))}
+        </div>
+        {scenes.length > 1 && <div class="turn">
+          <button class="icon-btn" aria-label="上一幅风景" data-delta="-1"><Icon name="left" size={18}/></button>
+          <button class="icon-btn" aria-label="下一幅风景" data-delta="1"><Icon name="right" size={18}/></button>
+        </div>}
+      </div>
+    }
+  </div>
+</section>
+
+<script>
+  import { prepareLandscape } from '../../scripts/landscapes';
+
+  const scenes = document.querySelectorAll<HTMLAnchorElement>('.scene');
+  const captions = document.querySelectorAll<HTMLAnchorElement>('.caption');
+  let current = 0;
+  async function changeScene(delta: number) {
+    if (scenes.length < 2) return;
+    current = (current + delta + scenes.length) % scenes.length;
+    const next = scenes[current];
+    await prepareLandscape(next);
+    if (next !== scenes[current]) return;
+    next.hidden = false;
+    // Resolve the starting opacity when this picture is shown for the first time.
+    void next.offsetWidth;
+    scenes.forEach((scene, index) => {
+      scene.classList.toggle('current', index === current);
+      scene.setAttribute('aria-hidden', String(index !== current));
+      captions[index].hidden = index !== current;
+    });
+  }
+  document.querySelectorAll<HTMLButtonElement>('.turn button').forEach(button => {
+    const step = Number(button.dataset.delta);
+    button.addEventListener('pointerenter', () => {
+      prepareLandscape(scenes[(current + step + scenes.length) % scenes.length]);
+    });
+    button.addEventListener('click', () => changeScene(step));
+  });
+  const pictures = document.querySelector<HTMLElement>('.pictures')!;
+  let origin: number | undefined;
+  pictures.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' && event.isPrimary) origin = event.clientX;
+  });
+  pictures.addEventListener('pointercancel', () => { origin = undefined; });
+  pictures.addEventListener('pointerup', event => {
+    if (origin !== undefined && Math.abs(event.clientX - origin) > 50) {
+      changeScene(Math.sign(origin - event.clientX));
+    }
+    origin = undefined;
+  });
+</script>
+
+<style>
+  .cover {
+    position: relative; isolation: isolate; overflow: hidden;
+    border-bottom: 1px solid #273b3626;
+  }
+  .pictures, .scene, .pictures::after { position: absolute; inset: 0; }
+  .pictures { touch-action: pan-y pinch-zoom; }
+  .scene {
+    opacity: 0; pointer-events: none; transition: opacity .38s ease;
+    mask-image: linear-gradient(to right, #0002 0%, #0003 26%, #000 50%);
+  }
+  .scene.current { opacity: 1; pointer-events: auto; }
+  .scene { --focal-point: 58% 54%; }
+  .pictures::after {
+    content: ""; pointer-events: none;
+    background: radial-gradient(ellipse 56% 35% at 87% 105%, #081f20b8 2%, #071f217a 45%, transparent 95%);
+  }
+  :global(.dark) .scene {
+    mask-image: linear-gradient(to right, transparent 17%, #0002 31%, #000 58%);
+  }
+  .layout {
+    position: relative; display: flex; align-items: center;
+    min-height: clamp(404px, 32vw, 540px); pointer-events: none;
+  }
+  .intro { pointer-events: auto; padding: 42px 0 48px; }
+  .eyebrow { font-size: clamp(11px, .96vw, 14px); font-weight: 600; letter-spacing: .17em; }
+  h1 {
+    display: flex; align-items: center; gap: .25em;
+    font-family: "Journal Serif", "Songti SC", serif;
+    font-size: clamp(64px, 5.65vw, 92px);
+    letter-spacing: .048em; line-height: 1.28; margin: 14px 0 20px -.045em;
+  }
+  .seal {
+    font-size: .19em; text-align: center; writing-mode: vertical-rl;
+    letter-spacing: .06em; line-height: 1.3; padding: .27em .12em .24em; border-radius: 3px 4px 3px 5px;
+    border: 1px solid var(--rust); background: var(--rust); color: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--paper); transform: translateY(.18em) rotate(3deg);
+  }
+  .bio { font-size: clamp(16px, 1.20vw, 19px); line-height: 1.95; letter-spacing: .025em; }
+  .bio strong { font: 580 1.14em/1 var(--serif); color: var(--pine); }
+  .actions { display: flex; gap: 23px; align-items: center; margin-top: 30px; color: var(--pine); }
+  .rule { width: 1px; height: 20px; background: var(--pine); opacity: .24; }
+  .controls, .turn, .caption { display: flex; align-items: center; }
+  .controls { pointer-events: auto; position: absolute; bottom: 26px; right: 0; gap: 24px; color: #fffdf1; }
+  .caption { min-height: 40px; gap: 8px; font-size: 15px; letter-spacing: .08em; text-shadow: 0 1px 5px #102523; }
+  .caption:hover { color: inherit; text-decoration: underline; text-underline-offset: 5px; }
+  time { font-size: 13px; white-space: nowrap; }
+  time::before { content: "·"; margin-right: 8px; }
+  .turn { gap: 9px; }
+  .turn button {
+    color: inherit; width: 36px; height: 36px; background: #14363445;
+    border: 1px solid #fbfff3ba; backdrop-filter: blur(5px);
+  }
+  @media(hover: hover) and (pointer:fine) { .turn button:hover { color: var(--on-pine); background: var(--pine); border-color: transparent; } }
+  @media(min-width: 1740px) {
+    .pictures { left: calc(50% - 870px); }
+    .scene, :global(.dark) .scene { mask-image: linear-gradient(to right, transparent, #0002 520px, #000 960px); }
+    .pictures::after { background: radial-gradient(ellipse 490px 160px at 1300px 102%, #081f20c2, transparent); }
+    .layout { min-height: max(540px, 14vw + 244px); }
+  }
+  @media(max-width: 1180px) {
+    .scene { mask-image: linear-gradient(to right, #0001, #0003 32%, #000 55%); }
+    .intro { padding-block: 40px; }
+    .bio { font-size: 16px; }
+  }
+  @media(max-width: 950px) {
+    .scene { --focal-point: 71% 50%; mask-image: linear-gradient(to right, #0001, #0002 39%, #000 64%); }
+    .pictures::after { background: radial-gradient(ellipse 53% 31% at 78% 105%, #081f20de 0%, #081f2085 50%, transparent 95%); }
+    .layout { min-height: 370px; }
+    :global(.dark) .scene { mask-image: linear-gradient(to right, transparent 16%, #0002 40%, #000 68%); }
+    h1 { font-size: 56px; margin: 12px 0 16px; }
+    .bio { font-size: 15px; }
+    .actions { gap: 18px; margin-top: 24px; }
+    .controls { bottom: 18px; }
+    .controls time { display: none; }
+  }
+  @media(max-width: 740px) {
+    .cover { --art-height: clamp(236px, 62vw, 330px); }
+    .layout { display: block; padding-bottom: var(--art-height); }
+    .pictures { top: auto; height: calc(var(--art-height) + 30px); }
+    .scene, :global(.dark) .scene { mask-image: linear-gradient(transparent, #0001 10%, #000 28%); }
+    .scene { --focal-point: 84% 50%; }
+    .pictures::after { background: linear-gradient(transparent 70%, #142823a8); }
+    .intro { padding: 35px 0 0; }
+    h1 { font-size: clamp(52px, 12.5vw, 66px); margin: 10px 0 13px; }
+    .bio { font-size: 15px; letter-spacing: .01em; }
+    .actions { margin-top: 20px; }
+    .action { font-size: 14px; padding: 9px 18px; min-height: 42px; }
+    .controls time { display: inline; }
+    .controls { left: 0; bottom: 10px; justify-content: space-between; gap: 8px; }
+    .caption { gap: 5px; font-size: 13px; letter-spacing: .03em; }
+    time { font-size: 12px; }
+    .turn button { width: 38px; height: 38px; }
+  }
+  @media(max-width: 375px) {
+    .bio { font-size: 13.5px; }
+    .caption time { display: none; }
+  }
+</style>

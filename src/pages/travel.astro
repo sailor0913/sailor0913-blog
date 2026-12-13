@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageTitle from '../components/ui/PageTitle.astro';
+import Landscape from '../components/ui/Landscape.astro';
+import Icon from '../components/ui/Icon.astro';
+import { allPosts, articleUrl, travelEntries } from '../lib/journal';
+
+const trips = travelEntries(await allPosts());
+---
+<BaseLayout title="旅行" description="从郑州出发，记录一路的风景。从青海湖和祁连山到南澳岛与鼓浪屿。">
+  <div class="wrap atlas">
+    <PageTitle title="旅行" label="On the road" image="/images/journeys/qinghai.webp" sub="从郑州出发，沿途走走停停。" />
+    {trips.map(({ post, trip }) =>
+      <article>
+        <a href={articleUrl(post)}>
+          <div class="art"><Landscape trip={trip} /></div>
+          <div class="label">
+            <time datetime={trip.month.replace('.', '-')}>{trip.month}</time>
+            <h2 class="trip-name">{trip.name}</h2>
+            <p>自驾 {trip.days} 天 <span>·</span> 约 {trip.km.toLocaleString('en-US')} 公里</p>
+            <span class="next-link">阅读游记 <Icon name="right" size={18} /></span>
+          </div>
+        </a>
+        <div class="itinerary">
+          <Icon name="route" size={19} />
+          <ol aria-label="途经地点">
+            {trip.stops.map(city => <li>{city}</li>)}
+          </ol>
+        </div>
+      </article>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .atlas { --page: 1040px; }
+  article + article { margin-top: 52px; }
+  article > a { display: block; position: relative; overflow: hidden; border-radius: 6px; background: var(--tint); }
+  .art { position: absolute; inset: 0; mask-image: linear-gradient(to right, #0003 20%, black 58%); }
+  .art { --focal-point: 62% 50%; }
+  .label { position: relative; padding: 6% 4.5%; min-height: 300px; display: flex; align-items: flex-start; flex-direction: column; justify-content: center; }
+  time { color: var(--rust); font-size: 15px; letter-spacing: .08em; }
+  h2 { font-size: clamp(29px, 3vw, 44px); max-width: 7em; text-wrap: balance; margin: 10px 0 13px; }
+  p { color: var(--text); font-size: 15px; }
+  p span { margin: 0 5px; }
+  .next-link { margin-top: 22px; }
+  .itinerary { display: flex; align-items: baseline; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .itinerary :global(svg) { align-self: flex-start; margin-top: 3px; color: var(--rust); }
+  ol { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: center; }
+  li { font-size: 14px; line-height: 1.85; display: flex; align-items: center; gap: 12px; }
+  li:not(:last-child)::after { content: ''; width: 14px; height: 1px; background: var(--brass); opacity: .6; }
+  :global(.dark) .art { mask-image: linear-gradient(to right, transparent 12%, #0001 27%, #000 60%); }
+  @media (hover:hover) and (pointer:fine) {
+    a:hover .art :global([role=img]) { transform: scale(1.025); }
+    a:hover .next-link { color: var(--rust); }
+  }
+  @media (max-width: 740px) {
+    .label { padding: 22px 22px 15px; min-height: auto; }
+    .art, :global(.dark) .art { position: absolute; height: calc(100% - 107px); top: auto; mask-image: linear-gradient(transparent, black 32%); }
+    .art { --focal-point: 86% center; }
+    article > a { padding-bottom: 47vw; }
+    h2 { max-width: 100%; font-size: clamp(21px, 5.7vw, 28px); margin: 5px 0; }
+    .next-link { display: none; }
+    time, p, li { font-size: 13px; }
+    .itinerary { padding-top: 14px; gap: 10px; }
+    li, ol { gap: 7px; }
+    article + article { margin-top: 34px; }
+  }
+</style>

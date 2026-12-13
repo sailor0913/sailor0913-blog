@@ -1,0 +1,58 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Icon from '../ui/Icon.astro';
+interface Props { headings: MarkdownHeading[]; travel: boolean }
+const {headings, travel} = Astro.props;
+const mainLevel = Math.min(...headings.map(h => h.depth));
+const outline = headings.filter(h => h.depth <= Math.max(3, mainLevel));
+---
+<aside class="reader" aria-label="阅读工具">
+  <div class="controls">
+    <button id="shrink" aria-label="A− 减小字号" title="减小字号">A<sup>−</sup></button>
+    <button id="grow" aria-label="A+ 增大字号" title="增大字号">A<sup>+</sup></button>
+    <span id="percentage" class="mono">0%</span>
+    <a href="#top" aria-label="回到顶部" title="回到顶部"><Icon name="up" size={17} /></a>
+  </div>
+  {outline.length > 0 && (
+    <details open id="outline">
+      <summary>{travel ? '沿途路线' : '文章目录'}<Icon name="down" size={15}/></summary>
+      <nav data-scroll-panel aria-label="章节">
+        {outline.map(h => <a href={'#' + h.slug} class:list={{sub: h.depth > mainLevel}}>{h.text}</a>)}
+      </nav>
+    </details>
+  )}
+</aside>
+<div class="progress" aria-hidden="true"></div>
+
+<script>
+  import '../../scripts/reader';
+</script>
+<style>
+  .progress { position: fixed; top: 0; left: 0; right: 0; z-index: 10; height: 3px; background-color: var(--rust); transform: scaleX(0); transform-origin: left; }
+  .reader { align-self: start; position: sticky; top: 38px; color: var(--muted); }
+  .controls, summary, .controls :is(button, a) { display: flex; align-items: center; }
+  .controls { gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .controls :is(button,a) { min-width: 34px; justify-content: center; height: 38px; color: var(--ink); }
+  .controls :is(button,a):hover { color: var(--rust); }
+  .controls button { font: 500 18px var(--serif); }
+  .controls sup { font: 13px var(--text-font); top: -4px; }
+  .mono { color: var(--pine); margin-left: auto; text-align: right; }
+  summary { list-style: none; color: var(--pine); font-size: 14px; justify-content: space-between; padding: 20px 8px 12px; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  nav { position: relative; overflow: auto; max-height: calc(100svh - 195px); overscroll-behavior: contain; scrollbar-width: thin; }
+  nav a { position: relative; display: block; font-size: 14px; padding: 7px 6px 7px 23px; line-height: 1.55; overflow-wrap: anywhere; }
+  nav a::before { content: ""; position: absolute; top: 17px; left: 6px; height: 1px; width: 6px; background: var(--line); }
+  nav a.sub { padding-left: 33px; font-size: 13px; }
+  nav a[aria-current] { color: var(--rust); }
+  nav a[aria-current]::before { height: 2px; width: 13px; background: var(--rust); }
+  @media(max-width: 980px) {
+    .reader { display: flex; flex-direction: row-reverse; align-items: center; top: 0; z-index: 4; min-height: 53px; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .controls { padding-bottom: 0; border: none; gap: 9px; }
+    .controls :is(button,a) { min-height: 44px; }
+    summary { gap: 14px; padding: 12px 0; }
+    details { margin-right: auto; }
+    nav { position: absolute; top: 100%; left: 0; width: 100%; background-color: var(--sheet); border: 1px solid var(--line); padding: 12px; max-height: 55svh; box-shadow: 0 14px 28px #15262319; }
+    nav a { padding-block: 10px; }
+  }
+</style>

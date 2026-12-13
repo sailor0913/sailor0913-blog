@@ -1,21 +1,26 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TagCloud from '../../components/TagCloud.vue';
-
-const posts = await getCollection('blog');
+import { allPosts, tagIndex, tagUrl } from '../../lib/journal';
+import PageTitle from '../../components/ui/PageTitle.astro';
+import Icon from '../../components/ui/Icon.astro';
+const tags = tagIndex(await allPosts());
 ---
-
-<BaseLayout title="标签 | My Blog" description="所有文章标签">
-  <main class="container mx-auto px-4 py-16 max-w-3xl">
-    <div class="text-center mb-20">
-      <h1 class="text-6xl font-bold text-slate-800 dark:text-slate-100 mb-4">
-        标签
-      </h1>
-      <div class="w-32 h-1.5 bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 mx-auto rounded-full mb-4 opacity-90"></div>
-      <p class="text-slate-600 dark:text-slate-400 text-xl">浏览所有文章标签</p>
+<BaseLayout title="标签索引" description="从标签查找 Sailor 的文章和旅途记录。">
+  <div class="wrap narrow">
+    <PageTitle title="标签索引" label="Topics" image="/images/notes/robot.webp" />
+    <a class="next-link" href="/blog"><Icon name="left" size={17}/>全部文章</a>
+    <div class="catalog">
+      {tags.map(({ name, items }) =>
+        <a href={tagUrl(name)}><span>{name}</span><span class="mono">{String(items.length).padStart(2,'0')}</span></a>
+      )}
     </div>
-
-    <TagCloud client:load posts={posts} />
-  </main>
+  </div>
 </BaseLayout>
+<style>
+  .catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 42px; border-top: 1px solid var(--line); margin-top: 12px; }
+  .catalog a { display: flex; align-items: center; justify-content: space-between; padding-block: 20px; border-bottom: 1px solid var(--line); font: 620 19px var(--serif); }
+  .catalog a span:first-child::before { content: '#'; font: 15px var(--mono); color: var(--rust); padding-right: 8px; }
+  .catalog .mono { color: var(--muted); }
+  @media(max-width: 760px) { .catalog { grid-template-columns: repeat(2, 1fr); column-gap: 20px; } .catalog a { font-size: 16px; } }
+  @media(max-width: 370px) { .catalog { grid-template-columns: 1fr; } }
+</style>

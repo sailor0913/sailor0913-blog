@@ -1,27 +1,14 @@
 ---
-interface Props {
-  src: string;
-  alt: string;
-  class?: string;
-  width?: string;
-  caption?: string;
-}
-
-const { src, alt, class: className, width, caption } = Astro.props;
+interface Props { src: string; alt: string; caption?: string; width?: number; height?: number; class?: string }
+const {src, alt, caption, width = 1500, height = 613, class: cls} = Astro.props;
 ---
-
-<figure class="my-8">
-  <img
-    src={src}
-    alt={alt}
-    class={`rounded-lg mx-auto ${className || ''}`}
-    style={width ? `width: ${width};` : ''}
-    loading="lazy"
-    decoding="async"
-  />
-  {caption && (
-    <figcaption class="text-center text-sm text-gray-600 dark:text-gray-400 mt-2">
-      {caption}
-    </figcaption>
-  )}
+<figure class:list={['plate', cls]}>
+  <a class="zoom" href={src} aria-label={`放大查看 · ${alt}`}>
+    <img src={src} loading="lazy" decoding="async" width={width} height={height} alt={alt} />
+  </a>
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>
+<style>
+  .plate img { width: 100%; margin-inline: auto; }
+  .plate figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: 8px; letter-spacing: .035em; }
+</style>

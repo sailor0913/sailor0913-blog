@@ -2,7 +2,8 @@
 title: 关于技术笔记和AI的一些思考
 pubDate: 2025-02-24
 tags: ["碎碎念"]
-description: ""
+cover: /images/notes/desk.webp
+description: "有了 AI，我还需要在 Obsidian 里记技术笔记吗？"
 ---
 
 做为程序员，一直以来我都有一个习惯，就是写笔记。尝试过很多笔记软件，比如印象笔记、为知笔记、OneNote、有道云笔记等，现在主力使用 notion 和 Obsidian。笔记里也分很多种类：

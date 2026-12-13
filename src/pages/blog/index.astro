@@ -1,67 +1,74 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { allPosts, category } from '../../lib/journal';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageTitle from '../../components/ui/PageTitle.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Index from '../../components/archive/Index.astro';
 
-const posts: CollectionEntry<'blog'>[] = (await getCollection('blog')).sort(
-  (a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) => 
-    b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const posts = await allPosts();
+const kinds = [...new Set(posts.map(category))];
+const tabs = [
+  { kind: '全部', total: posts.length },
+  ...kinds.map(kind => ({ kind, total: posts.filter(p => category(p) === kind).length }))
+    .sort((a, b) => b.total - a.total),
+];
 ---
-
-<BaseLayout title="博客文章 | My Blog" description="所有博客文章列表">
-  <main class="container mx-auto px-4 py-16 max-w-3xl">
-    <div class="text-center mb-20">
-      <h1 class="text-6xl font-bold text-slate-800 dark:text-slate-100 mb-4">
-        博客文章
-      </h1>
-      <div class="w-32 h-1.5 bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 mx-auto rounded-full mb-4 opacity-90"></div>
-      <p class="text-slate-600 dark:text-slate-400 text-xl">分享我的想法和经验</p>
+<BaseLayout title="文章" description="技术实践、工具折腾、日常随笔与旅行记录，按年份归档。">
+  <div class="wrap narrow">
+    <PageTitle label="Archive" title="文章" />
+    <div class="filter">
+      <div role="group" aria-label="按主题筛选">
+        {tabs.map(({ kind, total }, index) =>
+          <button aria-pressed={!index} data-filter={index ? kind : ''}>
+            {kind}<sup>{total}</sup>
+          </button>
+        )}
+      </div>
+      <a href="/tags"><Icon name="tags" size={16}/>标签索引</a>
     </div>
-
-    <div class="space-y-16">
-      {
-        posts.map((post) => {
-          const slug = post.id.replace(/\.(md|mdx)$/, '');
-          return (
-            <article class="group">
-              <a href={`/blog/${slug}`} class="block">
-                <div class="space-y-4">
-                  <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-                    {post.data.title}
-                  </h2>
-
-                  <div class="flex items-center text-slate-500 dark:text-slate-400 text-base">
-                    <time datetime={post.data.pubDate.toISOString()}>
-                      {post.data.pubDate.toLocaleDateString('zh-CN', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      })}
-                    </time>
-                    <span class="mx-2">·</span>
-                    <div class="flex items-center space-x-2">
-                      {post.data.tags.map((tag: string) => (
-                        <a
-                          href={`/tags/${tag}`}
-                          class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
-                        >
-                          #{tag}
-                        </a>
-                      ))}
-                    </div>
-                    <span class="mx-2">·</span>
-                    <span class="text-blue-600 dark:text-blue-400 group-hover:text-blue-500 dark:group-hover:text-blue-300 transition-colors duration-300">
-                      阅读全文
-                      <span class="inline-block transform translate-x-0 group-hover:translate-x-1 transition-transform duration-300">→</span>
-                    </span>
-                  </div>
-                </div>
-              </a>
-              <div class="mt-8 border-b border-slate-200/80 dark:border-slate-700/50"></div>
-            </article>
-          );
-        })
-      }
-    </div>
-  </main>
+    <Index posts={posts} />
+  </div>
 </BaseLayout>
+
+<script>
+  const choices = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  function applyFilter() {
+    const selected = new URLSearchParams(location.search).get('category');
+    const kind = Array.from(choices).find(btn => btn.dataset.filter === selected)?.dataset.filter || '';
+    choices.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === kind)));
+    document.querySelectorAll<HTMLElement>('[data-year]').forEach(section => {
+      const rows = section.querySelectorAll<HTMLElement>('[data-kind]');
+      rows.forEach(row => row.hidden = !!kind && row.dataset.kind !== kind);
+      section.hidden = !section.querySelector('[data-kind]:not([hidden])');
+    });
+  }
+  choices.forEach(btn => btn.addEventListener('click', () => {
+    if (btn.getAttribute('aria-pressed') === 'true') return;
+    const url = new URL(location.href);
+    const kind = btn.dataset.filter;
+    if (kind) url.searchParams.set('category', kind);
+    else url.searchParams.delete('category');
+    history.pushState({}, '', url);
+    applyFilter();
+  }));
+  applyFilter();
+  window.addEventListener('popstate', applyFilter);
+</script>
+<style>
+  .filter, .filter div, .filter a { display: flex; align-items: center; }
+  .filter { border-bottom: 1px solid var(--line); justify-content: space-between; gap: 22px; }
+  .filter div { gap: clamp(20px, 3vw, 36px); }
+  button { position: relative; display: flex; align-items: center; gap: 5px; padding-bottom: 13px; min-height: 42px; font-size: 16px; }
+  button[aria-pressed=true], button:hover { color: var(--rust); }
+  button[aria-pressed=true]::after { content: ""; position: absolute; bottom: -1px; height: 2px; width: 100%; background: var(--rust); }
+  sup { font: 12px/1 var(--mono); top: -3px; }
+  .filter a { color: var(--pine); font-size: 14px; gap: 6px; padding-bottom: 12px; }
+  .filter a:hover { color: var(--rust); }
+  @media(max-width: 860px) {
+    .filter { flex-wrap: wrap; position: relative; gap: 0; }
+    .filter div { gap: 0; width: 100%; justify-content: space-between; }
+    button { font-size: 14px; padding-bottom: 5px; }
+    sup { display: none; }
+    .filter a { position: absolute; right: 0; bottom: calc(100% + 4px); font-size: 13px; padding: 4px 0; }
+  }
+</style>

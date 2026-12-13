@@ -1,0 +1,23 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Icon from './Icon.astro';
+interface Props {
+  icon: ComponentProps<typeof Icon>['name'];
+  heading: string;
+  href?: string;
+  link?: string;
+}
+const {icon, heading, href, link} = Astro.props;
+---
+<div class="section-head">
+  <h2><Icon name={icon} size={25} stroke={1.55} />{heading}</h2>
+  {href && <a class="next-link" href={href}>{link} <Icon name="right" size={17} /></a>}
+</div>
+
+<style>
+  .section-head, h2 { display: flex; align-items: center; }
+  .section-head { padding-bottom: 17px; border-bottom: 1px solid var(--line); justify-content: space-between; }
+  h2 { font-size: 26px; letter-spacing: .045em; gap: 12px; }
+  h2 :global(svg) { color: var(--rust); }
+  @media(max-width: 740px) { h2 { font-size: 22px; gap: 9px; } .section-head { padding-bottom: 12px; } }
+</style>

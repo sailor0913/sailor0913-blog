@@ -1,76 +1,29 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TagCloud from '../../components/TagCloud.vue';
+import { allPosts, tagIndex, type Entry } from '../../lib/journal';
+import PageTitle from '../../components/ui/PageTitle.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Index from '../../components/archive/Index.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  const tags = new Set<string>();
-  
-  posts.forEach(post => {
-    post.data.tags?.forEach(tag => tags.add(tag));
-  });
-
-  return Array.from(tags).map(tag => ({
-    params: { tag },
-    props: { 
-      posts: posts.filter(post => post.data.tags?.includes(tag))
-        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-    }
+  return tagIndex(await allPosts()).map(({ name, items }) => ({
+    params: { tag: name }, props: { posts: items }
   }));
 }
-
-const { tag } = Astro.params;
+interface Props { posts: Entry[] }
 const { posts } = Astro.props;
-const allPosts = await getCollection('blog');
+const { tag } = Astro.params;
 ---
-
-<BaseLayout title={`${tag} | 标签 | My Blog`} description={`标签 ${tag} 下的所有文章`}>
-  <main class="container mx-auto px-4 py-16 max-w-3xl">
-    <div class="text-center mb-12">
-      <h1 class="text-4xl font-bold text-slate-800 dark:text-slate-100 mb-4">
-        标签: {tag}
-      </h1>
-      <div class="w-24 h-1.5 bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 mx-auto rounded-full mb-4 opacity-90"></div>
+<BaseLayout title={`标签 · ${tag}`}>
+  <div class="wrap narrow">
+    <PageTitle title={`# ${tag}`} label="Topics" image="/images/notes/robot.webp" />
+    <div class="topline">
+      <a href="/tags" class="next-link"><Icon name="left" size={17} />标签索引</a>
+      <span>共 {posts.length} 篇</span>
     </div>
-
-    <TagCloud client:load posts={allPosts} />
-
-    <div class="space-y-12">
-      {posts.map(post => {
-        const slug = post.id.replace(/\.(md|mdx)$/, '');
-        return (
-          <article class="group">
-            <a href={`/blog/${slug}`} class="block">
-              <div class="space-y-4">
-                <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-                  {post.data.title}
-                </h2>
-
-                <p class="text-slate-600 dark:text-slate-400 text-lg leading-relaxed">
-                  {post.data.description}
-                </p>
-
-                <div class="flex items-center text-slate-500 dark:text-slate-400 text-base">
-                  <time datetime={post.data.pubDate.toISOString()}>
-                    {post.data.pubDate.toLocaleDateString('zh-CN', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                  </time>
-                  <span class="mx-2">·</span>
-                  <span class="text-blue-600 dark:text-blue-400 group-hover:text-blue-500 dark:group-hover:text-blue-300 transition-colors duration-300">
-                    阅读全文
-                    <span class="inline-block transform translate-x-0 group-hover:translate-x-1 transition-transform duration-300">→</span>
-                  </span>
-                </div>
-              </div>
-            </a>
-            <div class="mt-8 border-b border-slate-200/80 dark:border-slate-700/50"></div>
-          </article>
-        );
-      })}
-    </div>
-  </main>
+    <Index posts={posts} />
+  </div>
 </BaseLayout>
+<style>
+  .topline { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; color: var(--muted); font-size: 14px; }
+</style>
