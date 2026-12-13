@@ -1,54 +1,31 @@
-// @ts-check
-import { defineConfig } from "astro/config";
-import vue from "@astrojs/vue";
-import tailwind from "@astrojs/tailwind";
-import mdx from "@astrojs/mdx";
-import type { Element } from "hast";
+import { defineConfig } from 'astro/config';
+import vue from '@astrojs/vue';
+import tailwind from '@astrojs/tailwind';
+import mdx from '@astrojs/mdx';
+import type { Heading, Root } from 'mdast';
 
-// https://astro.build/config
+// Older posts often start at ###. Keep the author's nesting and reserve h1 for the page title.
+function articleHeadings() {
+  return (tree: Root) => {
+    const levels: number[] = [];
+    for (const node of tree.children) {
+      if (node.type !== 'heading') continue;
+      while (levels.length && levels[levels.length - 1] >= node.depth) levels.pop();
+      levels.push(node.depth);
+      node.depth = Math.min(6, levels.length + 1) as Heading['depth'];
+    }
+  };
+}
+
 export default defineConfig({
+  site: 'https://sailor.icu',
+  devToolbar: { enabled: false },
   integrations: [tailwind(), vue(), mdx()],
-  legacy: {
-    collections: true,
-  },
-  markdown: {
-    shikiConfig: {
-      // 启用 wrap 以便我们可以为代码块添加复制按钮
-      wrap: true,
-      // 添加自定义的 transformer
-      transformers: [
-        {
-          pre(node: Element) {
-            // 为 pre 标签添加相对定位
-            node.properties.style = "position: relative;";
-
-            // 创建复制按钮
-            const button: Element = {
-              type: "element",
-              tagName: "button",
-              properties: {
-                className: ["copy-button"],
-                style: "position: absolute; right: 8px; top: 8px;",
-              },
-              children: [
-                {
-                  type: "text",
-                  value: "复制",
-                },
-              ],
-            };
-
-            // 将按钮添加到代码块中
-            node.children = [...node.children, button];
-            return node;
-          },
-        },
-      ],
-    },
-  },
+  legacy: { collections: true },
+  markdown: { remarkPlugins: [articleHeadings], shikiConfig: { theme: 'github-dark', wrap: false } },
   server: {
     headers: {
-      "Content-Security-Policy":
+      'Content-Security-Policy':
         "script-src 'self' 'unsafe-inline' 'unsafe-eval' giscus.app; frame-src 'self' giscus.app",
     },
   },

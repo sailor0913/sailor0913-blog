@@ -1,44 +1,35 @@
-import { defineCollection, z } from "astro:content";
-import { glob } from "astro/loaders";
+import { defineCollection, z } from 'astro:content';
 
 const blog = defineCollection({
-  loader: glob({
-    pattern: "**/[^_]*.{md,mdx}",
-    // base: "./src/content/blog",
-    base: "blog",
-  }),
+  type: 'content',
   schema: z.object({
     title: z.string(),
-    description: z.string(),
+    description: z.string().default(''),
     pubDate: z.date(),
     updatedDate: z.date().optional(),
     tags: z.array(z.string()).default([]),
+    cover: z.string().optional(),
+    trip: z.object({
+      name: z.string(),
+      month: z.string(),
+      days: z.number(),
+      km: z.number(),
+      art: z.string(),
+      night: z.string().optional(),
+      alt: z.string(),
+      stops: z.array(z.string()).min(1),
+    }).optional(),
   }),
 });
 
 const microcircle = defineCollection({
-  type: "data",
-  schema: z.array(
-    z.object({
-      content: z.string(),
-      pubDate: z.string().transform((str) => {
-        // 将 "YYYY-MM-DD HH:mm" 转换为标准的 ISO 日期格式
-        const [date, time] = str.split(" ");
-        const [year, month, day] = date.split("-");
-        const [hour, minute] = time ? time.split(":") : ["00", "00"];
-        return new Date(
-          Number(year),
-          Number(month) - 1, // 月份从0开始
-          Number(day),
-          Number(hour),
-          Number(minute)
-        );
-      }),
-    })
-  ),
+  type: 'data',
+  schema: z.array(z.object({
+    content: z.string(),
+    // Times are local to the writer. Do not shift them in a UTC build environment.
+    pubDate: z.string().regex(/^\d{4}-\d\d-\d\d \d\d:\d\d$/),
+    article: z.string().optional(),
+  })),
 });
 
-export const collections = {
-  blog: blog,
-  microcircle: microcircle,
-};
+export const collections = { blog, microcircle };

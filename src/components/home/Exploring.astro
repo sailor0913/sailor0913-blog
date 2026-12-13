@@ -1,0 +1,62 @@
+---
+import { tagUrl, type Entry } from '../../lib/journal';
+import SectionHead from '../ui/SectionHead.astro';
+import Icon from '../ui/Icon.astro';
+import Sketch from './Sketch.astro';
+
+interface Props { posts: Entry[] }
+const { posts } = Astro.props;
+const themes = [
+  { mark: 'robot', tag: 'Agent', title: 'AI 与 Agent', note: '一个对话框背后的工作流' },
+  { mark: 'code', tag: '微信机器人', title: '微信机器人', note: '从 Python 到 TypeScript' },
+  { mark: 'server', tag: '自建服务', title: '自建服务', note: 'FastGPT 和 LobeChat' },
+] as const;
+const topics = themes.filter(topic => posts.some(post => post.data.tags.includes(topic.tag)));
+---
+{topics.length > 0 && (
+  <section class="wrap">
+    <SectionHead icon="spark" heading="正在探索" href="/tags" link="标签索引" />
+    <div class="shelf">
+      {topics.map(({ mark, tag, title, note }) =>
+        <a href={tagUrl(tag)}>
+          <Sketch mark={mark}/>
+          <div>
+            <h3>{title}<Icon name="right" size={16} /></h3>
+            <p>{note}</p>
+          </div>
+        </a>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  section { margin-top: clamp(48px, 5.5vw, 84px); }
+  .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3%; margin-top: 30px; }
+  a { display: flex; align-items: center; gap: clamp(10px, 1.3vw, 20px); }
+  a + a { border-left: 1px dashed var(--line); padding-left: 9%; }
+  h3 { display: flex; align-items: center; gap: 12px; font-size: 21px; transition: color .2s; }
+  h3 :global(svg) { color: var(--rust); transition: transform .2s var(--ease); }
+  p { text-wrap: balance; font-size: 14px; color: var(--muted); margin-top: 5px; }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover h3 { color: var(--rust); }
+    a:hover h3 :global(svg) { transform: translateX(4px); }
+  }
+  @media (max-width: 1120px) {
+    .shelf { gap: 2%; }
+    a + a { padding-left: 6%; }
+    h3 { font-size: 19px; }
+    p { font-size: 13px; }
+  }
+  @media (max-width: 935px) {
+    a { flex-direction: column; text-align: center; }
+    h3 { justify-content: center; }
+  }
+  @media (max-width: 740px) {
+    .shelf { grid-template-columns: 1fr; gap: 0; margin-top: 2px; }
+    a { flex-direction: row; text-align: left; padding: 18px 0; gap: 22px; }
+    a + a { border-left: 0; padding-left: 0; border-top: 1px solid var(--fine); }
+    h3 { justify-content: flex-start; }
+    p { margin-top: 2px; }
+  }
+</style>

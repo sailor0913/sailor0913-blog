@@ -1,0 +1,60 @@
+---
+import Icon from '../ui/Icon.astro';
+interface Props { items: { src: string; caption: string; alt?: string }[] }
+const { items } = Astro.props;
+---
+<details class="photos">
+  <summary>
+    <Icon name="photo" size={17}/>
+    <span>{items.length} 张原图</span>
+    <span class="preview">{items[0].caption}{items.length > 1 && '…'}</span>
+    <Icon name="down" size={16} class="caret"/>
+  </summary>
+  <div role="status" hidden>部分照片暂时无法载入，图注和原图链接已保留。</div>
+  {items.map(({ src, caption, alt }) =>
+    <figure>
+      <a href={src} class="source" data-description={alt ?? caption} target="_blank" rel="noreferrer">
+        {caption}<Icon name="external" size={13}/>
+      </a>
+    </figure>
+  )}
+</details>
+
+<script>
+  // Old journal entries may use an offline image host. Fetch only an opened group.
+  document.querySelectorAll<HTMLDetailsElement>('details.photos').forEach(group => {
+    group.addEventListener('toggle', () => {
+      if (!group.open) return;
+      const message = group.querySelector<HTMLElement>('[role="status"]')!;
+      message.hidden = true;
+      group.querySelectorAll<HTMLAnchorElement>('a.source').forEach(link => {
+        if (link.parentElement?.querySelector('img')) return;
+        const img = new Image();
+        img.alt = link.dataset.description || '';
+        img.hidden = true;
+        const thumb = document.createElement('a');
+        thumb.href = link.href;
+        thumb.className = 'zoom';
+        thumb.append(img);
+        link.before(thumb);
+        img.onload = () => { img.hidden = false; };
+        img.onerror = () => { message.hidden = false; thumb.remove(); };
+        img.src = link.href;
+      });
+    });
+  });
+</script>
+
+<style>
+  .photos { font-size: 14px; border-left: 2px solid var(--line); padding-left: 14px; margin: 20px 0; color: var(--muted); }
+  summary { display: flex; align-items: center; gap: 10px; line-height: 1.6; min-height: 38px; list-style: none; color: var(--pine); }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--rust); }
+  summary :global(.caret) { margin-left: auto; }
+  details[open] :global(.caret) { transform: rotate(180deg); }
+  .preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  [role="status"] { font-size: 13px; padding: 10px 0 6px; }
+  .photos figure { margin: 4px 0; }
+  .source { display: inline-flex; gap: 6px; align-items: center; }
+  .photos :global(img) { margin-top: 13px; max-height: 72vh; object-fit: contain; }
+</style>

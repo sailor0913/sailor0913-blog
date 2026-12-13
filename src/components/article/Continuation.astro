@@ -1,0 +1,35 @@
+---
+import {
+  allPosts, articleId, articleUrl, category, displayTitle, type Entry,
+} from '../../lib/journal';
+import Icon from '../ui/Icon.astro';
+
+interface Props { post: Entry }
+const {post} = Astro.props;
+const all = await allPosts();
+const series = post.data.tags.includes('微信机器人') ? '微信机器人' : undefined;
+const related = (series
+  ? all.filter(item => item.data.tags.includes(series)).reverse()
+  : all.filter(entry => articleId(entry) !== articleId(post)).sort((a, b) => {
+    const match = (entry: Entry) => Number(category(entry) === category(post)) +
+      entry.data.tags.filter(t => post.data.tags.includes(t)).length;
+    return match(b) - match(a);
+  }).slice(0, 2));
+---
+{related.length > 0 && <nav class="continue" aria-label="延伸阅读">
+  <h2>{series ? series + '系列' : '接着读'}</h2>
+  {related.map((item, i) =>
+    <a href={articleUrl(item)} aria-current={articleId(item) === articleId(post) ? 'page' : undefined}>
+      {series && <span class="mono">{String(i + 1).padStart(2,'0')}</span>}
+      {displayTitle(item)}
+      {articleId(item) !== articleId(post) && <Icon name="right" size={17}/>}
+    </a>
+  )}
+</nav>}
+<style>
+  .continue { margin-top: 56px; }
+  h2 { font-size: 23px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+  a { display: flex; align-items: center; gap: 15px; padding: 16px 0; border-bottom: 1px solid var(--fine); color: var(--pine); overflow-wrap: anywhere; }
+  a :global(svg) { margin-left: auto; }
+  a[aria-current], a:hover { color: var(--rust); }
+</style>

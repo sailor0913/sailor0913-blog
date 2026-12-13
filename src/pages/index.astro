@@ -1,12 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import LatestPosts from '../components/LatestPosts.astro';
----
+import Cover from '../components/home/Cover.astro';
+import Recent from '../components/home/Recent.astro';
+import Notes from '../components/home/Notes.astro';
+import Exploring from '../components/home/Exploring.astro';
+import { allPosts, allThoughts, travelEntries } from '../lib/journal';
 
-<BaseLayout title="首页 | My Blog" description="老年人、瞎折腾、爱生活">
-  <main>
-    <Hero />
-    <LatestPosts />
-  </main>
+const [posts, notes] = await Promise.all([allPosts(), allThoughts()]);
+---
+<BaseLayout>
+  <Cover journeys={travelEntries(posts)} />
+  <div class="wrap front">
+    <Recent posts={posts} />
+    <Notes notes={notes} />
+  </div>
+  <Exploring posts={posts} />
 </BaseLayout>
+
+<style>
+  .front { display: grid; grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr); gap: clamp(44px, 6vw, 86px); margin-top: clamp(40px, 3.7vw, 62px); }
+  @media(max-width: 960px) { .front { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 36px; } }
+  @media(max-width: 800px) { .front { grid-template-columns: minmax(0,1fr); gap: 46px; margin-top: 34px; } }
+</style>

@@ -1,16 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import Compass from '../components/ui/Compass.astro';
 ---
-
-<BaseLayout title="404 - 页面未找到" description="抱歉，页面未找到">
-  <main class="container mx-auto px-4 py-16 text-center">
-    <h1 class="text-6xl font-bold text-gray-800 dark:text-white mb-4">404</h1>
-    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">抱歉，您访问的页面不存在</p>
-    <a
-      href="/"
-      class="inline-block bg-cream-200 dark:bg-gray-700 px-6 py-3 rounded-lg text-gray-800 dark:text-white hover:bg-cream-300 dark:hover:bg-gray-600 transition-colors duration-200"
-    >
-      返回首页
-    </a>
-  </main>
+<BaseLayout title="页面未找到">
+  <section class="wrap">
+    <Compass size={90}/>
+    <h1>404 · 走岔路了</h1>
+    <p>这里没有找到你要的页面。可以回到首页，或搜搜文章和微圈。</p>
+    <div>
+      <a href="/" class="action"><Icon name="left" size={18}/>回到首页</a>
+      <button class="next-link" data-search><Icon name="search" size={19}/>站内搜索</button>
+    </div>
+  </section>
 </BaseLayout>
+<style>
+  section { text-align: center; margin-top: 12vh; }
+  section :global(.compass) { margin-inline: auto; }
+  h1 { font-size: clamp(38px, 5vw, 55px); padding: 24px 0 16px; }
+  div { margin-top: 32px; display: flex; align-items: center; justify-content: center; gap: 32px; }
+</style>

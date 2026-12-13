@@ -1,0 +1,31 @@
+---
+import { thoughtId, thoughtTime, type Thought } from '../../lib/journal';
+import SectionHead from '../ui/SectionHead.astro';
+interface Props { notes: Thought[] }
+const { notes } = Astro.props;
+---
+<section>
+  <SectionHead icon="chat" heading="微圈" link="全部动态" href="/microcircle" />
+  <ul>
+    {notes.slice(0, 4).map(note =>
+      <li>
+        <a href={`/microcircle#${thoughtId(note)}`}>
+          <time datetime={thoughtTime(note)}>{note.pubDate.slice(0, 10).replaceAll('-', '.')}</time>
+          <p>{note.content}</p>
+        </a>
+      </li>
+    )}
+  </ul>
+</section>
+
+<style>
+  ul { position: relative; margin-top: 25px; }
+  li { position: relative; padding: 0 0 23px 24px; }
+  li:last-child { padding-bottom: 0; }
+  li:not(:last-child)::before { content: ""; position: absolute; top: 11px; bottom: -9px; left: 4px; border-left: 1px dashed var(--line); }
+  a { display: block; }
+  a::before { content: ""; width: 9px; height: 9px; position: absolute; left: 0; top: 6px; border-radius: 50%; border: 1.5px solid var(--brass); background: var(--paper); }
+  li:first-child a::before, a:hover::before { border-color: var(--rust); background: var(--rust); }
+  time { display: block; color: var(--muted); font-size: 12.5px; }
+  p { font-size: 15px; line-height: 1.8; margin-top: 4px; }
+</style>

@@ -1,32 +1,19 @@
 ---
-const socialLinks = [
-  {
-    name: "GitHub",
-    url: "https://github.com/sailor0913",
-    icon: "/github.svg"
-  },
-  {
-    name: "Bilibili",
-    url: "https://space.bilibili.com/479305033",
-    icon: "/bilibili.svg"
-  }
-];
+import { profiles } from '../lib/links';
+interface Props { labels?: boolean }
+const { labels } = Astro.props;
 ---
-
-<div class="flex justify-center space-x-6">
-  {socialLinks.map(({ name, url, icon }) => (
-    <a
-      href={url}
-      title={name}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="group"
-    >
-      <img
-        src={icon}
-        alt={name}
-        class="w-6 h-6 opacity-60 group-hover:opacity-100 transition-opacity duration-200 dark:invert"
-      />
+<div class="profiles">
+  {profiles.map(({ title, icon, url }) =>
+    <a href={url} aria-label={title} title={title} target="_blank" rel="noopener noreferrer">
+      <span style={`--logo: url("/${icon}.svg")`}></span>{labels && title}
     </a>
-  ))}
+  )}
 </div>
+
+<style>
+  .profiles { display: flex; align-items: center; gap: 18px; }
+  .profiles a { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; transition: color .2s; }
+  a:hover { color: var(--rust); }
+  span { width: 21px; height: 21px; background-color: currentColor; mask: var(--logo) center / contain no-repeat; }
+</style>

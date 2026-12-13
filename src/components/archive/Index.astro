@@ -1,0 +1,54 @@
+---
+import Icon from '../ui/Icon.astro';
+import { articleUrl, displayTitle, dateString, displayDate, category, type Entry } from '../../lib/journal';
+
+interface Props { posts: Entry[] }
+const {posts} = Astro.props;
+const years = [...new Set(posts.map(post => post.data.pubDate.getUTCFullYear()))];
+---
+<div class="archive">
+  {years.map(year =>
+    <section data-year>
+      <h2>{year}</h2>
+      <ul>
+        {posts.filter(post => post.data.pubDate.getUTCFullYear() === year).map(post =>
+          <li data-kind={category(post)}>
+            <a href={articleUrl(post)}>
+              <time datetime={dateString(post.data.pubDate)}>{displayDate(post.data.pubDate).slice(5)}</time>
+              <span class:list={['name', { 'trip-name': post.data.trip }]}>{displayTitle(post)}</span>
+              <span class="kind">{category(post)}</span>
+              <Icon name="right" size={17} />
+            </a>
+          </li>
+        )}
+      </ul>
+    </section>
+  )}
+</div>
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 16% 1fr;
+    padding-block: 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 { font: 480 clamp(30px, 3vw, 38px)/1.25 var(--serif); letter-spacing: -.045em; color: var(--pine); padding-top: 10px; }
+  li:not([hidden]) ~ li { border-top: 1px solid var(--fine); }
+  a {
+    display: grid; grid-template-columns: 52px 1fr auto auto; gap: 22px;
+    align-items: center; padding: 19px 0; line-height: 1.6;
+  }
+  .name { overflow-wrap: anywhere; color: var(--ink); font: 620 20px/1.55 var(--serif); transition: color .18s; }
+  a:hover .name { color: var(--rust); }
+  time, .kind { color: var(--muted); font-size: 13px; }
+  a :global(svg) { transition: transform .2s var(--ease); color: var(--brass); }
+  @media (hover:hover) and (pointer:fine) { a:hover :global(svg) { transform: translateX(3px); color: var(--rust); } }
+  @media (max-width: 740px) {
+    section { display: block; padding: 20px 0 6px; }
+    h2 { font-size: 28px; }
+    a { gap: 12px; grid-template-columns: 44px 1fr auto; padding: 16px 0; }
+    a :global(svg) { display: none; }
+    .name { font-size: 17px; }
+    time, .kind { font-size: 12px; }
+  }
+</style>

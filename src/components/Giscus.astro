@@ -1,30 +1,56 @@
 ---
-interface Props {
-  repo: string;
-  repoId: string;
-  category: string;
-  categoryId: string;
-}
-
-const { repo, repoId, category, categoryId } = Astro.props;
+import Icon from './ui/Icon.astro';
+interface Props { repo: string; repoId: string; category: string; categoryId: string }
+const {repo, repoId, category, categoryId} = Astro.props;
 ---
+<details id="comments">
+  <summary><Icon name="chat" size={21} /> 文章评论 <Icon name="down" class="toggle" size={18}/></summary>
+  <p role="status">正在载入评论…</p>
+  <div class="giscus" data-repo={repo} data-repo-id={repoId} data-category={category}
+    data-category-id={categoryId} data-mapping="pathname" data-strict="0"
+    data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-lang="zh-CN"></div>
+  <a class="next-link" href={`https://github.com/${repo}/discussions`} target="_blank" rel="noreferrer">前往 GitHub 讨论区 <Icon name="external" size={13} /></a>
+</details>
 
-<div class="giscus mt-16"></div>
-
-<script
-  src="https://giscus.app/client.js"
-  data-repo={repo}
-  data-repo-id={repoId}
-  data-category={category}
-  data-category-id={categoryId}
-  data-mapping="pathname"
-  data-strict="0"
-  data-reactions-enabled="1"
-  data-emit-metadata="0"
-  data-input-position="bottom"
-  data-theme="preferred_color_scheme"
-  data-lang="zh-CN"
-  data-loading="lazy"
-  crossorigin="anonymous"
-  async
-></script>
+<script>
+  const details = document.querySelector<HTMLDetailsElement>('#comments')!;
+  const comments = details.querySelector<HTMLElement>('.giscus')!;
+  const status = details.querySelector('p')!;
+  const theme = () => document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  function syncTheme() {
+    const frame = comments.querySelector('iframe');
+    frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+  }
+  document.addEventListener('themechange', syncTheme);
+  details.addEventListener('toggle', () => {
+    if (!details.open || comments.childElementCount) return;
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.crossOrigin = 'anonymous';
+    script.async = true;
+    const initialTheme = theme();
+    status.textContent = '正在载入评论…';
+    Object.assign(script.dataset, comments.dataset, {theme: initialTheme});
+    const failed = () => { status.textContent = '暂时无法载入评论，可以直接在 GitHub 上参与讨论。'; };
+    const timeout = setTimeout(failed, 12000);
+    script.onerror = () => { clearTimeout(timeout); script.remove(); failed(); };
+    script.onload = () => {
+      const frame = comments.querySelector('iframe');
+      frame?.addEventListener('load', () => {
+        clearTimeout(timeout);
+        status.hidden = true;
+        if (theme() !== initialTheme) syncTheme();
+      }, {once: true});
+    };
+    comments.append(script);
+  });
+</script>
+<style>
+  details { margin-top: 38px; }
+  summary { display: flex; align-items: center; gap: 10px; padding-block: 10px; color: var(--pine); font: 620 19px var(--serif); }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.toggle) { margin-left: auto; }
+  details[open] summary :global(.toggle) { transform: rotate(180deg); }
+  .giscus { margin-top: 20px; }
+  p { color: var(--muted); font-size: 15px; margin: 15px 0; }
+</style>

@@ -1,25 +1,58 @@
 ---
-import BaseHead from '../components/BaseHead.vue';
-import Navigation from '../components/Navigation.vue';
-import '../styles/code.css';
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+import Search from '../components/site/Search.astro';
+import { siteName } from '../lib/journal';
+import '../styles/global.css';
 
-const { title, description, image } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  article?: boolean;
+}
+const {
+  title, description = '我是 Sailor，写代码，折腾 AI，偶尔开车去很远的地方。这里记下技术实践、自驾游记和日常想法。',
+  image = '/images/journeys/qinghai.webp', article = false,
+} = Astro.props;
+const pageTitle = title ? `${title} · ${siteName}` : siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site || Astro.url);
 ---
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
-    <BaseHead title={title} description={description} image={image} client:load />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/JournalSerif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, canonical)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
+      } catch {}
+    </script>
+    <slot name="head" />
   </head>
-  <body class="min-h-screen bg-cream-100 dark:bg-gray-900 transition-colors duration-200">
-    <Navigation client:load />
-    <slot />
-    <script src="../scripts/copy-code.ts"></script>
+  <body id="top">
+    <a class="skip" href="#content">跳到正文</a>
+    <Header />
+    <main id="content"><slot /></main>
+    <Footer />
+    <Search />
   </body>
 </html>
 
 <style>
-  html, body {
-    min-height: 100vh;
-  }
+  .skip { position: fixed; top: 10px; left: 12px; z-index: 20; background: var(--sheet); padding: 6px; }
+  .skip:not(:focus) { transform: translateY(-160%); }
 </style>

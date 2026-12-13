@@ -1,0 +1,45 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+<dialog id="search-panel" aria-label="站内搜索">
+  <div class="query">
+    <Icon name="search" size={23} />
+    <input type="search" autofocus autocomplete="off" maxlength="120" aria-controls="matches" placeholder="搜索文章、标签和微圈…" aria-label="搜索内容" />
+    <button class="icon-btn" aria-label="关闭搜索" type="button"><Icon name="close" /></button>
+  </div>
+  <div class="results">
+    <p role="status">最近文章</p>
+    <ul id="matches"></ul>
+    <div id="selection" class="sr-only" role="status"></div>
+  </div>
+  <div class="tips"><span>↑ ↓ 选择　↵ 打开</span><span>Esc 关闭</span></div>
+</dialog>
+
+<script>
+  import '../../scripts/search';
+</script>
+
+<style>
+  dialog { width: min(630px, 92vw); margin-top: min(13svh, 140px); border-radius: 12px; box-shadow: 0 25px 75px #081e213d; }
+  .query, .tips { display: flex; gap: 14px; padding: 14px 20px; align-items: center; }
+  .query { border-bottom: 1px solid var(--line); }
+  input { flex: 1; outline: none; min-width: 0; height: 40px; background: none; font-size: 17px; }
+  input::placeholder { color: var(--muted); }
+  .results { overflow-y: auto; overscroll-behavior: contain; max-height: 52svh; padding: 14px; }
+  p, .tips { color: var(--muted); font-size: 13px; }
+  p { padding: 4px 10px 10px; }
+  .results :global(a) { display: grid; align-items: baseline; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px; border-radius: 5px; }
+  .results :global(a:where(:hover, :focus, [data-active])) { background: var(--tint); color: var(--pine); }
+  .results :global(small) { grid-column: 1 / -1; color: var(--muted); overflow-wrap: anywhere; }
+  .results :global(span) { font: 12px var(--mono); color: var(--muted); }
+  .results :global(mark) { color: inherit; background: linear-gradient(transparent 65%, #e3a84966 65%); }
+  .results :global(strong) { font-weight: 500; overflow-wrap: anywhere; }
+  .tips { justify-content: space-between; border-top: 1px solid var(--line); }
+  @media (max-width: 600px) {
+    dialog { margin-top: 4svh; }
+    .tips { display: none; }
+    .query { padding: 8px 12px; }
+    .results :global(a) { grid-template-columns: 1fr; }
+    .results { padding: 8px; }
+  }
+</style>
